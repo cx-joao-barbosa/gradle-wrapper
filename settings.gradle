@@ -1,0 +1,8 @@
+pluginManagement {
+    repositories {
+        mavenCentral()
+        // maven { url "https://nexus.cardinalhealth.net/repository/maven-central/" }
+    }
+}
+
+rootProject.name = 'appsec-veracode-results-resource'

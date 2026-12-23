@@ -1,0 +1,76 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version "${springBootVersion}"
+    id "io.spring.dependency-management" version "${springDependencyManagementVersion}"
+    id 'jacoco'
+}
+
+apply plugin: 'io.spring.dependency-management'
+apply plugin: 'project-report'
+
+group = 'com.cardinalhealth.concourse'
+version project.projectVersion
+sourceCompatibility = 17
+
+ repositories {
+    // maven {
+    //     url = uri('https://nexus.cardinalhealth.net/repository/maven-central/')
+    // }
+    mavenCentral()
+}
+
+dependencies {
+    annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
+    implementation("org.springframework.boot:spring-boot-starter")
+    implementation("org.springframework.boot:spring-boot-starter-json")
+
+    implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-xml")
+
+    implementation("com.veracode.vosp.api.wrappers:vosp-api-wrappers-java:${veracodeWrapperVersion}")
+    implementation("commons-io:commons-io:${commonsIoVersion}")
+    implementation("org.apache.httpcomponents:httpmime:${httpMimeVersion}")
+    implementation("org.json:json:${jsonVersion}")
+
+    compileOnly 'org.projectlombok:lombok:1.18.36'
+    annotationProcessor 'org.projectlombok:lombok:1.18.36'
+    testCompileOnly 'org.projectlombok:lombok:1.18.36'
+    testAnnotationProcessor 'org.projectlombok:lombok:1.18.36'
+
+
+    testImplementation "org.meanbean:meanbean:${meanbeanVersion}"
+
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+    configurations.testImplementation.exclude(group: 'org.springframework.boot', module: 'spring-boot-starter-logging')
+//        because 'you have to exclude your _real_ slf4j log binding during test'
+}
+
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
+    }
+}
+
+jar {
+    enabled = false
+}
+
+test {
+    useJUnitPlatform()
+}
+
+jacoco {
+    toolVersion = "0.8.12"
+    reportsDirectory = file(" ./build/jacoco/test.exec")
+
+}
+
+jacocoTestReport {
+    reports {
+        xml.required = true
+        csv.required = false
+        xml.outputLocation = file("./build/reports/jacoco/test/jacocoTestReport.xml")
+        html.outputLocation = file("./build/reports/jacoco/test/jacocoHtml")
+    }
+}
+
+test.finalizedBy(project.tasks.jacocoTestReport)
